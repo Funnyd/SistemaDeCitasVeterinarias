@@ -1,5 +1,6 @@
 
-CREATE DATABASE SISTEMA_CITAS_VETERINARIAS
+IF DB_ID(N'SISTEMA_CITAS_VETERINARIAS') IS NULL
+    CREATE DATABASE SISTEMA_CITAS_VETERINARIAS
 
 GO
 
@@ -9,6 +10,7 @@ GO
 
 
 
+IF OBJECT_ID(N'CLIENTES', N'U') IS NULL
 CREATE TABLE CLIENTES (
     Id int PRIMARY KEY identity (1,1) not null,
     Nombre varchar(20) not null,
@@ -16,6 +18,7 @@ CREATE TABLE CLIENTES (
 	Correo varchar(30) not null,
 );
 
+IF OBJECT_ID(N'VETERINARIOS', N'U') IS NULL
 CREATE TABLE VETERINARIOS (
     Id int PRIMARY KEY identity (1,1) not null,
     Nombre varchar(20) not null,
@@ -23,6 +26,7 @@ CREATE TABLE VETERINARIOS (
 	Activo bit not null,
 );
 
+IF OBJECT_ID(N'MASCOTAS', N'U') IS NULL
 CREATE TABLE MASCOTAS (
     Id int PRIMARY KEY identity (1,1) not null,
     Nombre varchar(20) not null,
@@ -31,6 +35,7 @@ CREATE TABLE MASCOTAS (
 	ClienteId INT FOREIGN KEY REFERENCES Clientes(Id) not null
 );
 
+IF OBJECT_ID(N'CITAS', N'U') IS NULL
 CREATE TABLE CITAS (
     Id int PRIMARY KEY identity (1,1) not null,
     MascotaId INT FOREIGN KEY REFERENCES Mascotas(Id) not null,

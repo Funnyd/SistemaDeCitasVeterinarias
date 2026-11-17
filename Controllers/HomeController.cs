@@ -15,8 +15,7 @@ namespace SistemaDeCitasVeterinarias.Controllers
 
         public IActionResult Index()
         {
-            var citas = new List<SistemaDeCitasVeterinarias.Models.Cita>(); // Or fetch from your data source
-            return View(citas);
+            return RedirectToAction("Index", "Citas");
         }
 
         public IActionResult Privacy()

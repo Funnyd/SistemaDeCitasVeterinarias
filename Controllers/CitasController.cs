@@ -39,20 +39,7 @@ public class CitasController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> AgendarCita(Cita cita)
     {
-        if (cita.FechaHora < DateTime.Now)
-            ModelState.AddModelError(nameof(cita.FechaHora), "La fecha debe ser futura.");
-
-        // El veterinario no puede tener dos citas con menos de 30 min de diferencia
-        var inicio = cita.FechaHora.AddMinutes(-30);
-        var fin = cita.FechaHora.AddMinutes(30);
-        bool ocupado = await _context.Citas.AnyAsync(c =>
-            c.VeterinarioId == cita.VeterinarioId &&
-            c.Estado != EstadoCita.Cancelada &&
-            c.FechaHora > inicio && c.FechaHora < fin);
-
-        if (ocupado)
-            ModelState.AddModelError(nameof(cita.FechaHora),
-                "El veterinario ya tiene una cita en ese horario.");
+        await ValidarCita(cita);
 
         if (ModelState.IsValid)
         {
@@ -64,6 +51,49 @@ public class CitasController : Controller
         return View(cita);
     }
 
+    public async Task<IActionResult> EditarCita(int id)
+    {
+        var cita = await _context.Citas.FindAsync(id);
+        if (cita == null) return NotFound();
+        if (cita.Estado is EstadoCita.Cancelada or EstadoCita.Atendida)
+        {
+            TempData["Error"] = "No se puede modificar una cita cancelada o atendida.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        CargarListas(cita);
+        return View(cita);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditarCita(int id, Cita cita)
+    {
+        if (id != cita.Id) return NotFound();
+
+        var citaExistente = await _context.Citas.FindAsync(id);
+        if (citaExistente == null) return NotFound();
+        if (citaExistente.Estado is EstadoCita.Cancelada or EstadoCita.Atendida)
+        {
+            TempData["Error"] = "No se puede modificar una cita cancelada o atendida.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        await ValidarCita(cita, id);
+        if (!ModelState.IsValid)
+        {
+            CargarListas(cita);
+            return View(cita);
+        }
+
+        citaExistente.MascotaId = cita.MascotaId;
+        citaExistente.VeterinarioId = cita.VeterinarioId;
+        citaExistente.FechaHora = cita.FechaHora;
+        citaExistente.Motivo = cita.Motivo;
+        await _context.SaveChangesAsync();
+        TempData["Exito"] = "La cita se modificó correctamente.";
+        return RedirectToAction(nameof(Index));
+    }
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> CambiarEstado(int id, EstadoCita estado)
     {
@@ -72,6 +102,30 @@ public class CitasController : Controller
         cita.Estado = estado;
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task ValidarCita(Cita cita, int? citaId = null)
+    {
+        if (cita.FechaHora <= DateTime.Now)
+            ModelState.AddModelError(nameof(cita.FechaHora), "La fecha y hora deben ser futuras.");
+
+        if (!await _context.Mascotas.AnyAsync(m => m.Id == cita.MascotaId))
+            ModelState.AddModelError(nameof(cita.MascotaId), "Seleccione una mascota válida.");
+
+        if (!await _context.Veterinarios.AnyAsync(v => v.Id == cita.VeterinarioId && v.Activo))
+            ModelState.AddModelError(nameof(cita.VeterinarioId), "Seleccione un veterinario activo válido.");
+
+        var inicio = cita.FechaHora.AddMinutes(-30);
+        var fin = cita.FechaHora.AddMinutes(30);
+        var ocupado = await _context.Citas.AnyAsync(c =>
+            c.VeterinarioId == cita.VeterinarioId &&
+            c.Id != citaId &&
+            c.Estado != EstadoCita.Cancelada &&
+            c.FechaHora > inicio && c.FechaHora < fin);
+
+        if (ocupado)
+            ModelState.AddModelError(nameof(cita.FechaHora),
+                "El veterinario ya tiene una cita dentro de los 30 minutos de este horario.");
     }
 
     private void CargarListas(Cita? c = null)
