@@ -1,10 +1,10 @@
-@model SistemaDeCitasVeterinarias.Models.Veterinario
+@model RegistrarVeterinarioViewModel
 @{ ViewData["Title"] = "Registrar veterinario"; }
-
-<h2 class="mb-4">Registrar veterinario</h2>
+<h2 class="mb-3">Registrar veterinario</h2>
+<p class="text-muted">Completa los datos del veterinario que atenderá las citas.</p>
 <div class="row"><div class="col-md-6">
     <form asp-action="Crear" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
         <div class="mb-3">
             <label asp-for="Nombre" class="form-label"></label>
             <input asp-for="Nombre" class="form-control" maxlength="20" />
@@ -12,16 +12,15 @@
         </div>
         <div class="mb-3">
             <label asp-for="Especialidad" class="form-label"></label>
-            <input asp-for="Especialidad" class="form-control" maxlength="20" />
+            <input asp-for="Especialidad" class="form-control" maxlength="20" placeholder="Ej.: Medicina general, Cirugía" />
             <span asp-validation-for="Especialidad" class="text-danger"></span>
         </div>
         <div class="form-check mb-3">
             <input asp-for="Activo" class="form-check-input" />
-            <label asp-for="Activo" class="form-check-label">Veterinario activo</label>
+            <label asp-for="Activo" class="form-check-label"></label>
         </div>
         <button type="submit" class="btn btn-primary">Guardar veterinario</button>
         <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
     </form>
 </div></div>
-
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

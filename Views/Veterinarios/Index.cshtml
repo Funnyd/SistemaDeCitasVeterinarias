@@ -1,32 +1,56 @@
-@model IEnumerable<SistemaDeCitasVeterinarias.Models.Veterinario>
+@model IEnumerable<Veterinario>
 @{ ViewData["Title"] = "Veterinarios"; }
-
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex justify-content-between align-items-center mb-3 gap-2">
     <h2>Veterinarios</h2>
     <a asp-action="Crear" class="btn btn-primary">Registrar veterinario</a>
 </div>
-
 @if (TempData["Mensaje"] is string mensaje)
 {
     <div class="alert alert-success" role="status">@mensaje</div>
 }
-
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-sm-6 col-md-4">
+        <input type="search" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Buscar por nombre o especialidad" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+        @if (!string.IsNullOrWhiteSpace(ViewBag.Buscar as string))
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Ver todos</a>
+        }
+    </div>
+</form>
 @if (!Model.Any())
 {
-    <div class="alert alert-info">No hay veterinarios registrados. Registre uno para poder agendar citas.</div>
+    <div class="alert alert-info">
+        @(string.IsNullOrWhiteSpace(ViewBag.Buscar as string)
+            ? "No hay veterinarios registrados."
+            : "No se encontraron veterinarios con ese criterio.")
+    </div>
 }
 else
 {
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead><tr><th>Nombre</th><th>Especialidad</th><th>Estado</th></tr></thead>
+            <thead><tr><th>Nombre</th><th>Especialidad</th><th>Estado</th><th>Citas</th><th>Acciones</th></tr></thead>
             <tbody>
             @foreach (var veterinario in Model)
             {
                 <tr>
                     <td>@veterinario.Nombre</td>
                     <td>@veterinario.Especialidad</td>
-                    <td><span class="badge @(veterinario.Activo ? "bg-success" : "bg-secondary")">@(veterinario.Activo ? "Activo" : "Inactivo")</span></td>
+                    <td>
+                        @if (veterinario.Activo)
+                        {
+                            <span class="badge bg-success">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactivo</span>
+                        }
+                    </td>
+                    <td>@veterinario.Citas.Count</td>
+                    <td><a asp-action="Detalle" asp-route-id="@veterinario.Id" class="btn btn-sm btn-outline-primary">Ver detalle</a></td>
                 </tr>
             }
             </tbody>
