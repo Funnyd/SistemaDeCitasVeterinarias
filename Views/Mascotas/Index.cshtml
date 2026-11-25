@@ -23,8 +23,8 @@ else
                 <tr>
                     <td>@mascota.Nombre</td><td>@mascota.Especie</td><td>@mascota.Raza</td><td>@mascota.Cliente?.Nombre</td>
                     <td>
+                        <a asp-action="Editar" asp-route-id="@mascota.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
                         <a asp-action="Citas" asp-route-id="@mascota.Id" class="btn btn-sm btn-outline-primary">Ver citas</a>
-                        <a asp-action="Editar" asp-route-id="@mascota.Id" class="btn btn-sm btn-outline-secondary">Modificar</a>
                         <a asp-action="Eliminar" asp-route-id="@mascota.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
                     </td>
                 </tr>

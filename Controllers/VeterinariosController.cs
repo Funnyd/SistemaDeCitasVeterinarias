@@ -31,6 +31,28 @@ public class VeterinariosController(ContextoClinica context) : Controller
         return veterinario is null ? NotFound() : View(veterinario);
     }
 
+    public async Task<IActionResult> Editar(int id)
+    {
+        var veterinario = await context.Veterinarios.FindAsync(id);
+        return View(veterinario);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Editar(int id, Veterinario vet)
+    {
+        if (id != vet.Id) return NotFound();
+
+        var vetExistente = await context.Veterinarios.FindAsync(id);
+        if (vetExistente == null) return NotFound();
+
+        vetExistente.Nombre = vet.Nombre;
+        vetExistente.Especialidad = vet.Especialidad;
+        vetExistente.Activo = vet.Activo;
+        await context.SaveChangesAsync();
+        TempData["Exito"] = "El veterinario se modificó exitosamente.";
+        return RedirectToAction(nameof(Index));
+    }
+
     // MV-02: registrar veterinarios
     public IActionResult Crear() => View(new RegistrarVeterinarioViewModel());
 
@@ -67,6 +89,39 @@ public class VeterinariosController(ContextoClinica context) : Controller
         }
 
         TempData["Mensaje"] = "Veterinario registrado correctamente.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Eliminar(int id)
+    {
+        var veterinario = await context.Veterinarios.AsNoTracking().Include(m => m.Citas)
+            .SingleOrDefaultAsync(m => m.Id == id);
+        if (veterinario is null) return NotFound();
+        ViewBag.TieneCitas = await context.Citas.AnyAsync(c => c.VeterinarioId == id);
+        return View(veterinario);
+    }
+
+    [HttpPost, ActionName("Eliminar"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> EliminarConfirmado(int id)
+    {
+        var veterinario = await context.Veterinarios.FindAsync(id);
+        if (veterinario is null) return NotFound();
+        if (await context.Citas.AnyAsync(c => c.VeterinarioId == id))
+        {
+            TempData["Error"] = "No se puede eliminar un veterinario con citas asociadas, incluso canceladas.";
+            return RedirectToAction(nameof(Eliminar), new { id });
+        }
+        context.Veterinarios.Remove(veterinario);
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = "No se pudo eliminar el veterinario. Compruebe si tiene registros asociados e inténtelo de nuevo.";
+            return RedirectToAction(nameof(Eliminar), new { id });
+        }
+        TempData["Mensaje"] = "Veterinario eliminado correctamente.";
         return RedirectToAction(nameof(Index));
     }
 }

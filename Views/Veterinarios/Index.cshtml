@@ -50,7 +50,13 @@ else
                         }
                     </td>
                     <td>@veterinario.Citas.Count</td>
-                    <td><a asp-action="Detalle" asp-route-id="@veterinario.Id" class="btn btn-sm btn-outline-primary">Ver detalle</a></td>
+                    <td>
+                        <a asp-action="Editar" asp-route-id="@veterinario.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
+                        <a asp-action="Detalle" asp-route-id="@veterinario.Id" class="btn btn-sm btn-outline-primary">Ver detalle</a>
+                        <a asp-action="Eliminar" asp-route-id="@veterinario.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                    </td>
+                        
+                        
                 </tr>
             }
             </tbody>
