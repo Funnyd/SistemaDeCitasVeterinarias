@@ -1,0 +1,9 @@
+@model Veterinario
+@{ ViewData["Title"] = "Perfil veterinario"; }
+<a asp-action="Index" class="btn btn-link ps-0 mb-3">← Volver al directorio</a>
+<section class="profile-card"><div class="profile-avatar">⚕</div><div><span class="hero-eyebrow">PERFIL PROFESIONAL</span><h2>@Model.Nombre</h2><p class="profile-specialty">@Model.Especialidad</p><p class="text-muted">@Model.Informacion</p></div></section>
+<div class="row g-4 mt-1"><div class="col-md-6"><div class="info-card"><h3>Información de contacto</h3><p><strong>Provincia:</strong> @(Model.Provincia?.Nombre ?? "No indicada")</p><p><strong>Dirección:</strong> @(Model.Direccion ?? "No indicada")</p><p><strong>Teléfono:</strong> @(Model.TelefonoContacto ?? "No indicado")</p></div></div><div class="col-md-6"><div class="info-card"><h3>Horario de atención</h3>@if (Model.Horarios.Any(h => h.Activo)) { foreach (var horario in Model.Horarios.Where(h => h.Activo).OrderBy(h => h.Dia)) { <p><strong>@horario.Dia:</strong> @horario.HoraInicio.ToString(@"hh\:mm") - @horario.HoraFin.ToString(@"hh\:mm")</p> } } else { <p class="text-muted">El veterinario aún no ha configurado sus horarios.</p> }</div></div></div>
+@if (!User.IsInRole("Veterinario"))
+{
+    <a asp-controller="Citas" asp-action="AgendarCita" asp-route-veterinarioId="@Model.Id" class="btn btn-primary mt-4">Agendar cita con este veterinario <span class="ms-2">→</span></a>
+}

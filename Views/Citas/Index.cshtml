@@ -4,6 +4,15 @@
     ViewData["Title"] = "Citas";
     var fechaFiltro = Context.Request.Query["fecha"].ToString();
 
+    string EstadoTexto(EstadoCita e) => e switch
+    {
+        EstadoCita.Pendiente => "Pendiente",
+        EstadoCita.Confirmada => "Confirmada",
+        EstadoCita.Atendida => "Atendida",
+        EstadoCita.Cancelada => "Cancelada",
+        _ => "Sin estado"
+    };
+
     string Badge(EstadoCita e) => e switch
     {
         EstadoCita.Pendiente => "bg-warning text-dark",
@@ -16,8 +25,22 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="mb-0">Citas</h2>
-    <a asp-action="AgendarCita" class="btn btn-primary">+ Nueva cita</a>
+    @if (User.IsInRole("Veterinario")) { <a asp-action="AgendarParaCliente" class="btn btn-primary">+ Agendar para cliente</a> } else { <a asp-controller="Directorio" asp-action="Index" class="btn btn-primary">+ Nueva cita</a> }
 </div>
+
+<section class="clinic-hero mb-4">
+    <div class="hero-copy">
+        <span class="hero-eyebrow">CUIDADO QUE SE SIENTE</span>
+        <h1>La salud de tu mascota<br /><em>es nuestra prioridad.</em></h1>
+        <p>Organiza sus citas y mantén su bienestar bajo el cuidado de un equipo profesional y cercano.</p>
+        @if (User.IsInRole("Veterinario")) { <a asp-action="AgendarParaCliente" class="hero-button">Agendar para un cliente <span>→</span></a> } else { <a asp-controller="Directorio" asp-action="Index" class="hero-button">Elegir veterinario <span>→</span></a> }
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <div class="hero-circle circle-one"></div><div class="hero-circle circle-two"></div>
+        <div class="pet-illustration"><span class="pet-ear left"></span><span class="pet-ear right"></span><span class="pet-face">•ᴗ•</span><span class="pet-nose">♥</span></div>
+        <span class="hero-paw paw-one">✦</span><span class="hero-paw paw-two">✦</span>
+    </div>
+</section>
 
 @if (TempData["Exito"] is string exito)
 {
@@ -40,7 +63,17 @@
             <option value="">Todos</option>
         </select>
     </div>
-    <div class="col-md-5">
+    <div class="col-md-3">
+        <label class="form-label">Estado de la cita</label>
+        <select name="estado" class="form-select">
+            <option value="">Todos los estados</option>
+            <option value="Pendiente" selected="@(ViewBag.EstadoSeleccionado == "Pendiente" ? "selected" : null)">Pendiente</option>
+            <option value="Confirmada" selected="@(ViewBag.EstadoSeleccionado == "Confirmada" ? "selected" : null)">Confirmada</option>
+            <option value="Atendida" selected="@(ViewBag.EstadoSeleccionado == "Atendida" ? "selected" : null)">Atendida</option>
+            <option value="Cancelada" selected="@(ViewBag.EstadoSeleccionado == "Cancelada" ? "selected" : null)">Cancelada</option>
+        </select>
+    </div>
+    <div class="col-md-2">
         <button type="submit" class="btn btn-outline-primary">Filtrar</button>
         <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
     </div>
@@ -83,11 +116,20 @@ else
                         </td>
                         <td>@c.Veterinario?.Nombre</td>
                         <td>@c.Motivo</td>
-                        <td><span class="badge @Badge(c.Estado)">@c.Estado</span></td>
+                        <td><span class="badge @Badge(c.Estado)">@EstadoTexto(c.Estado)</span></td>
                         <td class="text-end">
                             @if (c.Estado != EstadoCita.Cancelada && c.Estado != EstadoCita.Atendida)
                             {
-                                <a asp-action="EditarCita" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
+                                @if (User.IsInRole("Cliente"))
+                                {
+                                    <a asp-action="EditarCita" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
+                                    <form asp-action="Cancelar" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@c.Id" />
+                                        <button class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Cancelar esta cita?');">Cancelar</button>
+                                    </form>
+                                }
+                                @if (User.IsInRole("Veterinario"))
+                                {
                                 <form asp-action="CambiarEstado" method="post" class="d-inline">
                                     <input type="hidden" name="id" value="@c.Id" />
                                     @if (c.Estado == EstadoCita.Pendiente)
@@ -110,6 +152,7 @@ else
                                         Cancelar
                                     </button>
                                 </form>
+                                }
                             }
                         </td>
                     </tr>

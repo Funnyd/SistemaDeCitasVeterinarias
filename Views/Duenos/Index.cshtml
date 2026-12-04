@@ -17,14 +17,17 @@ else
 {
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Acciones</th></tr></thead>
+    <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th class="text-end">Acciones</th></tr></thead>
             <tbody>
             @foreach (var dueno in Model)
             {
                 <tr>
-                    <td>@dueno.Nombre</td><td>@dueno.Telefono</td>
+                    <td><strong>@dueno.Nombre</strong></td><td>@dueno.Telefono</td>
                     <td>@(string.IsNullOrEmpty(dueno.Correo) ? "Sin correo" : dueno.Correo)</td>
-                    <td><a asp-controller="Mascotas" asp-action="Crear" asp-route-clienteId="@dueno.Id" class="btn btn-sm btn-outline-primary">Registrar mascota</a></td>
+                    <td class="text-end">
+                        <a asp-action="Editar" asp-route-id="@dueno.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
+                        <a asp-controller="Mascotas" asp-action="Crear" asp-route-clienteId="@dueno.Id" class="btn btn-sm btn-outline-primary">Registrar mascota</a>
+                    </td>
                 </tr>
             }
             </tbody>

@@ -1,0 +1,18 @@
+@model SistemaDeCitasVeterinarias.Models.AgendarCitaVeterinarioViewModel
+@{ ViewData["Title"] = "Agendar para cliente"; }
+<div class="page-heading"><span class="hero-eyebrow">GESTIÓN PROFESIONAL</span><h2>Agendar cita para un cliente</h2><p class="text-muted">La cita quedará asociada a su perfil y se registrará como confirmada.</p></div>
+<form asp-action="AgendarParaCliente" method="post" class="row g-3">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="col-12"><label class="form-label">Veterinario</label><div class="form-control bg-light">@ViewBag.Veterinario</div></div>
+    <div class="col-md-6"><label asp-for="ClienteNombre" class="form-label">Nombre del cliente</label><input asp-for="ClienteNombre" class="form-control" /><span asp-validation-for="ClienteNombre" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="ClienteTelefono" class="form-label">Teléfono del cliente</label><input asp-for="ClienteTelefono" class="form-control" /><span asp-validation-for="ClienteTelefono" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="ClienteCorreo" class="form-label">Correo del cliente</label><input asp-for="ClienteCorreo" class="form-control" /></div>
+    <hr class="mt-4" /><h4>Información de la mascota</h4>
+    <div class="col-md-4"><label asp-for="MascotaNombre" class="form-label">Nombre</label><input asp-for="MascotaNombre" class="form-control" /><span asp-validation-for="MascotaNombre" class="text-danger"></span></div>
+    <div class="col-md-4"><label asp-for="MascotaEspecie" class="form-label">Especie</label><input asp-for="MascotaEspecie" class="form-control" /></div>
+    <div class="col-md-4"><label asp-for="MascotaRaza" class="form-label">Raza</label><input asp-for="MascotaRaza" class="form-control" /></div>
+    <div class="col-md-6"><label asp-for="FechaHora" class="form-label">Fecha y hora</label><input asp-for="FechaHora" class="form-control" step="900" /><span asp-validation-for="FechaHora" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="Motivo" class="form-label">Motivo</label><input asp-for="Motivo" class="form-control" /></div>
+    <div class="col-12"><button type="submit" class="btn btn-primary">Registrar cita</button> <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

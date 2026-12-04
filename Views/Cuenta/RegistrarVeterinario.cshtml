@@ -1,0 +1,12 @@
+@model RegistroVeterinarioViewModel
+@{ ViewData["Title"] = "Registro de veterinario"; }
+<div class="auth-card"><span class="hero-eyebrow">PET SALUD PROFESIONAL</span><h2>Registrar perfil veterinario</h2><p class="text-muted">Configura tu perfil para recibir y gestionar citas.</p>
+<form asp-action="RegistrarVeterinario" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row"><div class="col-md-6 mb-3"><label asp-for="Nombre" class="form-label">Nombre completo</label><input asp-for="Nombre" class="form-control" /></div><div class="col-md-6 mb-3"><label asp-for="Especialidad" class="form-label"></label><input asp-for="Especialidad" class="form-control" /></div></div>
+<div class="mb-3"><label asp-for="ProvinciaId" class="form-label">Provincia</label><select asp-for="ProvinciaId" asp-items="ViewBag.Provincias" class="form-select"><option value="">Seleccione una provincia</option></select></div>
+<div class="mb-3"><label asp-for="Direccion" class="form-label">Dirección detallada</label><input asp-for="Direccion" class="form-control" placeholder="Provincia, cantón, distrito y señas" /></div>
+<div class="mb-3"><label asp-for="Informacion" class="form-label">Información profesional</label><textarea asp-for="Informacion" class="form-control" rows="3" placeholder="Servicios, experiencia o información adicional"></textarea></div>
+<div class="mb-3"><label asp-for="Correo" class="form-label"></label><input asp-for="Correo" class="form-control" /></div><div class="mb-3"><label asp-for="Telefono" class="form-label"></label><input asp-for="Telefono" class="form-control" /></div>
+<div class="row"><div class="col-md-6 mb-3"><label asp-for="Password" class="form-label">Contraseña</label><input asp-for="Password" class="form-control" /></div><div class="col-md-6 mb-3"><label asp-for="ConfirmarPassword" class="form-label">Confirmar contraseña</label><input asp-for="ConfirmarPassword" class="form-control" /></div></div>
+<button class="btn btn-primary">Crear perfil</button> <a asp-action="IniciarSesion" class="btn btn-outline-secondary">Cancelar</a></form></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

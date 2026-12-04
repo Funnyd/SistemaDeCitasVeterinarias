@@ -1,0 +1,10 @@
+@model RegistroClienteViewModel
+@{ ViewData["Title"] = "Crear cuenta"; }
+<div class="auth-card"><span class="hero-eyebrow">PET SALUD</span><h2>Crear cuenta de cliente</h2><p class="text-muted">Regístrate para administrar tus mascotas y agendar citas.</p>
+<form asp-action="RegistrarCliente" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="Nombre" class="form-label"></label><input asp-for="Nombre" class="form-control" /><span asp-validation-for="Nombre" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Correo" class="form-label"></label><input asp-for="Correo" class="form-control" /><span asp-validation-for="Correo" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Telefono" class="form-label"></label><input asp-for="Telefono" class="form-control" /><span asp-validation-for="Telefono" class="text-danger"></span></div>
+<div class="row"><div class="col-md-6 mb-3"><label asp-for="Password" class="form-label">Contraseña</label><input asp-for="Password" class="form-control" /><span asp-validation-for="Password" class="text-danger"></span></div><div class="col-md-6 mb-3"><label asp-for="ConfirmarPassword" class="form-label">Confirmar contraseña</label><input asp-for="ConfirmarPassword" class="form-control" /><span asp-validation-for="ConfirmarPassword" class="text-danger"></span></div></div>
+<button class="btn btn-primary">Crear cuenta</button> <a asp-action="IniciarSesion" class="btn btn-outline-secondary">Ya tengo cuenta</a></form></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,50 @@
+@model IEnumerable<Veterinario>
+@{ ViewData["Title"] = "Veterinarios disponibles"; }
+<div class="page-heading"><span class="hero-eyebrow">ENCUENTRA ATENCIÓN</span><h2>Veterinarios disponibles</h2><p class="text-muted">Consulta profesionales por provincia y agenda la atención de tu mascota.</p></div>
+<div class="directory-shell">
+@if (ViewBag.ProvinciaSeleccionada is null)
+{
+    <section class="province-map-picker">
+        <div class="map-intro"><span class="hero-eyebrow">DIRECTORIO NACIONAL</span><h3>Seleccione una provincia</h3><p>Explore los veterinarios disponibles por ubicación.</p><div class="map-hint"><span></span>Haga clic sobre una provincia para continuar</div></div>
+        <div class="map-visual">
+            <svg viewBox="0 0 743 708" role="img" aria-label="Mapa interactivo de las provincias de Costa Rica">
+                <defs>
+                    <pattern id="crFlagA" patternUnits="objectBoundingBox" width="1" height="1">
+                        <rect width="1" height=".22" fill="#123b8f" /><rect y=".22" width="1" height=".56" fill="#f7f8fb" /><rect y=".78" width="1" height=".22" fill="#d82d2d" />
+                    </pattern>
+                    <pattern id="crFlagB" patternUnits="objectBoundingBox" width="1" height="1">
+                        <rect width="1" height=".22" fill="#d82d2d" /><rect y=".22" width="1" height=".56" fill="#f7f8fb" /><rect y=".78" width="1" height=".22" fill="#123b8f" />
+                    </pattern>
+                    <pattern id="crFlagC" patternUnits="objectBoundingBox" width="1" height="1">
+                        <rect width=".24" height="1" fill="#123b8f" /><rect x=".24" width=".52" height="1" fill="#f7f8fb" /><rect x=".76" width=".24" height="1" fill="#d82d2d" />
+                    </pattern>
+                </defs>
+                <a asp-route-provinciaId="5" class="map-region map-guanacaste" aria-label="Guanacaste"><use href="/images/mapa-provincias-costa-rica.svg#CRI1334"></use></a>
+                <a asp-route-provinciaId="2" class="map-region map-alajuela" aria-label="Alajuela"><use href="/images/mapa-provincias-costa-rica.svg#CRI1333"></use></a>
+                <a asp-route-provinciaId="4" class="map-region map-heredia" aria-label="Heredia"><use href="/images/mapa-provincias-costa-rica.svg#CRI1328"></use></a>
+                <a asp-route-provinciaId="3" class="map-region map-cartago" aria-label="Cartago"><use href="/images/mapa-provincias-costa-rica.svg#CRI1327"></use></a>
+                <a asp-route-provinciaId="1" class="map-region map-sanjose" aria-label="San José"><use href="/images/mapa-provincias-costa-rica.svg#CRI1331"></use></a>
+                <a asp-route-provinciaId="7" class="map-region map-limon" aria-label="Limón"><use href="/images/mapa-provincias-costa-rica.svg#CRI1329"></use></a>
+                <a asp-route-provinciaId="6" class="map-region map-puntarenas" aria-label="Puntarenas"><use href="/images/mapa-provincias-costa-rica.svg#CRI1330"></use></a>
+                <g class="map-labels" aria-hidden="true">
+                    <text x="140" y="165">Guanacaste</text><text x="318" y="174">Alajuela</text><text x="425" y="155">Heredia</text><text x="385" y="330">San José</text><text x="510" y="325">Cartago</text><text x="610" y="285">Limón</text><text x="590" y="500">Puntarenas</text>
+                </g>
+            </svg>
+            <small class="map-source">Mapa base: Wikimedia Commons · CC BY-SA 4.0</small>
+        </div>
+        <div class="map-legend">@foreach (var provincia in (IEnumerable<Provincia>)ViewBag.Provincias) { <a asp-route-provinciaId="@provincia.Id"><span class="legend-dot province-@provincia.Id"></span><strong>@provincia.Nombre</strong><small>Ver veterinarios <b>→</b></small></a> }</div>
+    </section>
+}
+else
+{
+    <div class="directory-toolbar"><a asp-action="Index" class="btn btn-outline-secondary">← Ver provincias</a><span>@Model.Count() veterinario(s) encontrado(s)</span></div>
+    <form method="get" class="directory-filters">
+        <input type="hidden" name="provinciaId" value="@ViewBag.ProvinciaSeleccionada" />
+        <div><label for="busqueda">Buscar</label><input id="busqueda" name="busqueda" value="@ViewBag.Busqueda" class="form-control" placeholder="Nombre o dirección" /></div>
+        <div><label for="especialidad">Especialidad</label><select id="especialidad" name="especialidad" class="form-select"><option value="">Todas las especialidades</option>@foreach (var item in (IEnumerable<string>)ViewBag.Especialidades) { <option value="@item" selected="@(item == (string?)ViewBag.Especialidad)">@item</option> }</select></div>
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a asp-action="Index" asp-route-provinciaId="@ViewBag.ProvinciaSeleccionada" class="btn btn-outline-secondary">Limpiar</a>
+    </form>
+    <div class="row g-4">@foreach (var vet in Model) { <div class="col-md-6 col-lg-4"><article class="directory-card"><span class="directory-avatar">⚕</span><h3>@vet.Nombre</h3><p>@vet.Especialidad</p><div class="directory-contact"><small>📍 @(string.IsNullOrWhiteSpace(vet.Direccion) ? "Dirección no indicada" : vet.Direccion)</small><small>☎ @(string.IsNullOrWhiteSpace(vet.TelefonoContacto) ? "Teléfono no indicado" : vet.TelefonoContacto)</small></div><div class="directory-footer"><a asp-action="Detalle" asp-route-id="@vet.Id" class="btn btn-sm btn-outline-primary">Ver perfil</a><a asp-controller="Citas" asp-action="AgendarCita" asp-route-veterinarioId="@vet.Id" class="btn btn-sm btn-primary">Agendar</a></div></article></div> }</div>
+}
+</div>

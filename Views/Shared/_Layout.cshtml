@@ -10,44 +10,63 @@
 
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-controller="Citas" asp-action="Index">Sistema de Citas Veterinarias</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Citas" asp-action="Index">Citas</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Veterinarios" asp-action="Index">Veterinarios</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Mascotas" asp-action="Index">Mascotas</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Duenos" asp-action="Index">Dueños</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
+    @{ var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString(); }
+    <header class="public-header">
+        <div class="container header-inner">
+            @if (User.IsInRole("Veterinario"))
+            {
+                <a class="public-brand" asp-controller="Horarios" asp-action="Index"><span class="brand-mark">✚</span><span><strong>PetSalud</strong><small>Área profesional</small></span></a>
+            }
+            else if (User.IsInRole("Administrador"))
+            {
+                <a class="public-brand" asp-controller="Admin" asp-action="Index"><span class="brand-mark">✚</span><span><strong>PetSalud</strong><small>Administración</small></span></a>
+            }
+            else
+            {
+                <a class="public-brand" asp-controller="Directorio" asp-action="Index"><span class="brand-mark">✚</span><span><strong>PetSalud</strong><small>Clínica veterinaria</small></span></a>
+            }
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <nav id="mainNavigation" class="collapse navbar-collapse public-nav">
+                @if (!User.IsInRole("Veterinario") && !User.IsInRole("Administrador"))
+                {
+                    <a class="@(controladorActual == "Directorio" ? "active" : "")" asp-controller="Directorio" asp-action="Index">Veterinarios</a>
+                }
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @if (User.IsInRole("Cliente"))
+                    {
+                        <a class="@(controladorActual == "Citas" ? "active" : "")" asp-controller="Citas" asp-action="Index">Mis citas</a>
+                        <a class="@(controladorActual == "Mascotas" ? "active" : "")" asp-controller="Mascotas" asp-action="Index">Mis mascotas</a>
+                        <a class="header-cta" asp-controller="Directorio" asp-action="Index">Elegir veterinario</a>
+                    }
+                    @if (User.IsInRole("Veterinario"))
+                    {
+                        <a class="@(controladorActual == "Citas" ? "active" : "")" asp-controller="Citas" asp-action="Index">Citas recibidas</a>
+                        <a asp-controller="Horarios" asp-action="Perfil">Mi perfil</a>
+                        <a asp-controller="Horarios" asp-action="Index">Mis horarios</a>
+                    }
+                    @if (User.IsInRole("Administrador"))
+                    {
+                        <a class="@(controladorActual == "Admin" ? "active" : "")" asp-controller="Admin" asp-action="Index">Cuentas</a>
+                    }
+                    <form asp-controller="Cuenta" asp-action="CerrarSesion" method="post" class="logout-form"><button type="submit">Salir</button></form>
+                }
+                else
+                {
+                    <a asp-controller="Cuenta" asp-action="RegistrarCliente">Crear cuenta</a>
+                    <a asp-controller="Cuenta" asp-action="IniciarSesion">Ingresar</a>
+                }
+            </nav>
+        </div>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+    <div class="page-background">
+        <main role="main" class="container page-content">
             @RenderBody()
         </main>
     </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Sistema de Citas Veterinarias
-        </div>
-    </footer>
+    <footer class="site-footer"><span>© 2026 PetSalud</span><span>Salud, bienestar y cuidado para cada mascota</span></footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

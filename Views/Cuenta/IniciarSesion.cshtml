@@ -1,0 +1,4 @@
+@model IniciarSesionViewModel
+@{ ViewData["Title"] = "Iniciar sesión"; }
+@if (TempData["Aviso"] is string aviso) { <div class="alert alert-info">@aviso</div> }
+<div class="auth-card auth-card-small"><span class="hero-eyebrow">PET SALUD</span><h2>Bienvenido de nuevo</h2><p class="text-muted">Accede para gestionar tus citas.</p><form asp-action="IniciarSesion" method="post"><input asp-for="Retorno" type="hidden" /><div asp-validation-summary="ModelOnly" class="text-danger"></div><div class="mb-3"><label asp-for="Correo" class="form-label"></label><input asp-for="Correo" class="form-control" /></div><div class="mb-4"><label asp-for="Password" class="form-label">Contraseña</label><input asp-for="Password" class="form-control" /></div><button class="btn btn-primary w-100">Iniciar sesión</button></form><div class="auth-links"><a asp-action="RegistrarCliente">Crear cuenta de cliente</a><a asp-action="RegistrarVeterinario">Soy veterinario</a></div></div>

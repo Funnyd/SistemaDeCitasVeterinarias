@@ -20,12 +20,20 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="VeterinarioId" class="form-label">Veterinario</label>
-                <select asp-for="VeterinarioId" asp-items="ViewBag.VeterinarioId" class="form-select">
-                    <option value="">-- Seleccione --</option>
-                </select>
+                <label class="form-label">Veterinario seleccionado</label>
+                <input type="hidden" asp-for="VeterinarioId" />
+                <div class="form-control bg-light">@ViewBag.VeterinarioSeleccionado</div>
+                <div class="form-text">Solo puede agendar con el veterinario que eligió en el directorio.</div>
                 <span asp-validation-for="VeterinarioId" class="text-danger"></span>
             </div>
+
+            @if (ViewBag.HorariosSeleccionados is IEnumerable<SistemaDeCitasVeterinarias.Models.HorarioVeterinario> horarios && horarios.Any())
+            {
+                <div class="alert alert-info py-2">
+                    <strong>Horario de atención:</strong>
+                    @string.Join(" · ", horarios.Select(h => $"{h.Dia}: {h.HoraInicio:hh\\:mm}-{h.HoraFin:hh\\:mm}"))
+                </div>
+            }
 
             <div class="mb-3">
                 <label asp-for="FechaHora" class="form-label">Fecha y hora</label>

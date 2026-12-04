@@ -1,15 +1,19 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SistemaDeCitasVeterinarias.Data;
 using SistemaDeCitasVeterinarias.Models;
+using System.Security.Claims;
 
 namespace SistemaDeCitasVeterinarias.Controllers;
 
 public class MascotasController(ContextoClinica context) : Controller
 {
+    [Authorize(Roles = "Cliente")]
     public async Task<IActionResult> Index()
         => View(await context.Mascotas.AsNoTracking().Include(m => m.Cliente)
+            .Where(m => m.Cliente!.UsuarioId == int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!))
             .OrderBy(m => m.Nombre).ToListAsync());
 
     public async Task<IActionResult> Citas(int id)
@@ -20,17 +24,21 @@ public class MascotasController(ContextoClinica context) : Controller
         return mascota is null ? NotFound() : View(mascota);
     }
 
+    [Authorize(Roles = "Cliente")]
     public async Task<IActionResult> Crear(int? clienteId)
     {
-        var seleccionado = clienteId.HasValue && await context.Clientes.AnyAsync(c => c.Id == clienteId.Value)
-            ? clienteId.Value : 0;
+        var usuarioId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var clientePropio = await context.Clientes.FirstOrDefaultAsync(c => c.UsuarioId == usuarioId);
+        var seleccionado = clientePropio?.Id ?? 0;
         await CargarClientes(seleccionado);
         return View(new Mascota { ClienteId = seleccionado });
     }
 
     [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = "Cliente")]
     public async Task<IActionResult> Crear([Bind("Nombre,Especie,Raza,ClienteId")] Mascota mascota)
     {
+        mascota.ClienteId = await context.Clientes.Where(c => c.UsuarioId == int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!)).Select(c => c.Id).FirstOrDefaultAsync();
         await Validar(mascota);
         if (!ModelState.IsValid)
         {
@@ -107,8 +115,14 @@ public class MascotasController(ContextoClinica context) : Controller
     }
 
     private async Task CargarClientes(int? seleccionado = null)
-        => ViewBag.Clientes = new SelectList(await context.Clientes.AsNoTracking()
-            .OrderBy(c => c.Nombre).ToListAsync(), "Id", "Nombre", seleccionado);
+    {
+        var usuarioId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var clientes = await context.Clientes.AsNoTracking()
+            .Where(c => c.UsuarioId == usuarioId)
+            .OrderBy(c => c.Nombre).ToListAsync();
+        ViewBag.Clientes = new SelectList(clientes, "Id", "Nombre", seleccionado);
+        ViewBag.ClienteNombre = clientes.FirstOrDefault(c => c.Id == seleccionado)?.Nombre ?? "Cliente actual";
+    }
 
     private async Task Validar(Mascota mascota)
     {
