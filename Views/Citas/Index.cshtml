@@ -19,6 +19,20 @@
     <a asp-action="AgendarCita" class="btn btn-primary">+ Nueva cita</a>
 </div>
 
+<section class="clinic-hero mb-4">
+    <div class="hero-copy">
+        <span class="hero-eyebrow">CUIDADO QUE SE SIENTE</span>
+        <h1>La salud de tu mascota<br /><em>es nuestra prioridad.</em></h1>
+        <p>Organiza sus citas y mantén su bienestar bajo el cuidado de un equipo profesional y cercano.</p>
+        <a asp-action="AgendarCita" class="hero-button">Agendar una cita <span>→</span></a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <div class="hero-circle circle-one"></div><div class="hero-circle circle-two"></div>
+        <div class="pet-illustration"><span class="pet-ear left"></span><span class="pet-ear right"></span><span class="pet-face">•ᴗ•</span><span class="pet-nose">♥</span></div>
+        <span class="hero-paw paw-one">✦</span><span class="hero-paw paw-two">✦</span>
+    </div>
+</section>
+
 @if (TempData["Exito"] is string exito)
 {
     <div class="alert alert-success">@exito</div>
@@ -40,7 +54,13 @@
             <option value="">Todos</option>
         </select>
     </div>
-    <div class="col-md-5">
+    <div class="col-md-3">
+        <label class="form-label">Estado de la cita</label>
+        <select name="estado" asp-items="ViewBag.Estados" class="form-select">
+            <option value="">Todos</option>
+        </select>
+    </div>
+    <div class="col-md-2">
         <button type="submit" class="btn btn-outline-primary">Filtrar</button>
         <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
     </div>

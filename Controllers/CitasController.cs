@@ -12,7 +12,7 @@ public class CitasController : Controller
     private readonly ContextoClinica _context;
     public CitasController(ContextoClinica context) => _context = context;
 
-    public async Task<IActionResult> Index(DateTime? fecha, int? veterinarioId)
+    public async Task<IActionResult> Index(DateTime? fecha, int? veterinarioId, EstadoCita? estado)
     {
         var query = _context.Citas
             .Include(c => c.Mascota).ThenInclude(m => m!.Cliente)
@@ -23,9 +23,12 @@ public class CitasController : Controller
             query = query.Where(c => c.FechaHora.Date == fecha.Value.Date);
         if (veterinarioId.HasValue)
             query = query.Where(c => c.VeterinarioId == veterinarioId);
+        if (estado.HasValue)
+            query = query.Where(c => c.Estado == estado.Value);
 
         ViewBag.Veterinarios = new SelectList(
             _context.Veterinarios.Where(v => v.Activo), "Id", "Nombre", veterinarioId);
+        ViewBag.Estados = new SelectList(Enum.GetValues<EstadoCita>(), estado);
 
         return View(await query.OrderBy(c => c.FechaHora).ToListAsync());
     }
